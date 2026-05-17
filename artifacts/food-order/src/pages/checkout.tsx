@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateOrder, getGetOrderQueryKey } from "@workspace/api-client-react";
 import { saveOrderId } from "@/lib/order-history";
 import { useLocation } from "wouter";
+import { useRestaurantPath } from "@/lib/use-slug";
 import { Trash2, Banknote, Smartphone } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -60,6 +61,7 @@ type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 export default function Checkout() {
   const { items, total, removeFromCart, updateQuantity, clearCart } = useCart();
   const [, setLocation] = useLocation();
+  const rpath = useRestaurantPath();
   const createOrder = useCreateOrder();
   const queryClient = useQueryClient();
 
@@ -94,7 +96,7 @@ export default function Checkout() {
           clearCart();
           saveOrderId(order.id);
           queryClient.invalidateQueries({ queryKey: getGetOrderQueryKey(order.id) });
-          setLocation(`/order/${order.id}`);
+          setLocation(rpath(`/order/${order.id}`));
         },
       }
     );
@@ -106,7 +108,7 @@ export default function Checkout() {
         <div className="container mx-auto px-4 py-20 text-center">
           <h1 className="text-4xl font-serif font-bold mb-4">Your Cart is Empty</h1>
           <p className="text-muted-foreground mb-8">Looks like you haven't added anything to your order yet.</p>
-          <Button onClick={() => setLocation("/menu")}>Browse Menu</Button>
+          <Button onClick={() => setLocation(rpath("/menu"))}>Browse Menu</Button>
         </div>
       </Layout>
     );

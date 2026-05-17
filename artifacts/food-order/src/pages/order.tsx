@@ -1,5 +1,5 @@
 import { Layout } from "@/components/layout";
-import { useRoute } from "wouter";
+import { useParams } from "wouter";
 import { useGetOrder, getGetOrderQueryKey } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/format";
 import { CheckCircle2, Clock, MapPin, Phone, Package, Utensils } from "lucide-react";
@@ -8,14 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 export default function OrderTracking() {
-  const [, params] = useRoute("/order/:id");
+  const params = useParams<{ id: string }>();
   const orderId = params?.id ? parseInt(params.id, 10) : undefined;
 
   const { data: order, isLoading } = useGetOrder(orderId!, {
     query: {
       enabled: !!orderId,
       queryKey: getGetOrderQueryKey(orderId!),
-      refetchInterval: 10000, // Poll every 10 seconds
+      refetchInterval: 10000,
     },
   });
 
@@ -141,7 +141,7 @@ export default function OrderTracking() {
                   <span>{formatCurrency(item.unitPrice * item.quantity)}</span>
                 </div>
               ))}
-              
+
               <div className="pt-4 mt-4 space-y-2">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>

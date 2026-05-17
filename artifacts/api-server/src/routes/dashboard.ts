@@ -1,21 +1,31 @@
 import { Router, type IRouter } from "express";
-import { desc, count, sum, eq, gte } from "drizzle-orm";
+import { desc, count, sum, eq, gte, and } from "drizzle-orm";
 import { db, ordersTable, orderItemsTable, menuItemsTable, categoriesTable } from "@workspace/db";
 
 const router: IRouter = Router();
 
-router.get("/dashboard/stats", async (_req, res): Promise<void> => {
+function rid(req: any): number | null {
+  return (req as any).restaurantId ?? null;
+}
+
+router.get("/dashboard/stats", async (req, res): Promise<void> => {
+  const restaurantId = rid(req);
+  const rFilter = restaurantId !== null ? eq(ordersTable.restaurantId, restaurantId) : undefined;
+  const iFilter = restaurantId !== null ? eq(menuItemsTable.restaurantId, restaurantId) : undefined;
+  const cFilter = restaurantId !== null ? eq(categoriesTable.restaurantId, restaurantId) : undefined;
+
   const [orderStats] = await db
     .select({ totalOrders: count(), totalRevenue: sum(ordersTable.total) })
-    .from(ordersTable);
+    .from(ordersTable)
+    .where(rFilter);
 
   const [pendingCount] = await db
     .select({ pendingOrders: count() })
     .from(ordersTable)
-    .where(eq(ordersTable.status, "pending"));
+    .where(rFilter ? and(rFilter, eq(ordersTable.status, "pending")) : eq(ordersTable.status, "pending"));
 
-  const [itemCount] = await db.select({ totalItems: count() }).from(menuItemsTable);
-  const [catCount] = await db.select({ totalCategories: count() }).from(categoriesTable);
+  const [itemCount] = await db.select({ totalItems: count() }).from(menuItemsTable).where(iFilter);
+  const [catCount] = await db.select({ totalCategories: count() }).from(categoriesTable).where(cFilter);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -23,7 +33,7 @@ router.get("/dashboard/stats", async (_req, res): Promise<void> => {
   const [todayStats] = await db
     .select({ todayOrders: count(), todayRevenue: sum(ordersTable.total) })
     .from(ordersTable)
-    .where(gte(ordersTable.createdAt, today));
+    .where(rFilter ? and(rFilter, gte(ordersTable.createdAt, today)) : gte(ordersTable.createdAt, today));
 
   res.json({
     totalOrders: orderStats.totalOrders ?? 0,
@@ -36,10 +46,14 @@ router.get("/dashboard/stats", async (_req, res): Promise<void> => {
   });
 });
 
-router.get("/dashboard/recent-orders", async (_req, res): Promise<void> => {
+router.get("/dashboard/recent-orders", async (req, res): Promise<void> => {
+  const restaurantId = rid(req);
+  const rFilter = restaurantId !== null ? eq(ordersTable.restaurantId, restaurantId) : undefined;
+
   const orders = await db
     .select()
     .from(ordersTable)
+    .where(rFilter)
     .orderBy(desc(ordersTable.createdAt))
     .limit(10);
 
@@ -67,18 +81,28 @@ router.get("/dashboard/recent-orders", async (_req, res): Promise<void> => {
   res.json(result);
 });
 
-router.get("/dashboard/top-items", async (_req, res): Promise<void> => {
-  const rows = await db
+router.get("/dashboard/top-items", async (req, res): Promise<void> => {
+  const restaurantId = rid(req);
+
+  const baseQuery = db
     .select({
       menuItemId: orderItemsTable.menuItemId,
       name: orderItemsTable.name,
       orderCount: count(),
       revenue: sum(orderItemsTable.unitPrice),
     })
-    .from(orderItemsTable)
-    .groupBy(orderItemsTable.menuItemId, orderItemsTable.name)
-    .orderBy(desc(count()))
-    .limit(10);
+    .from(orderItemsTable);
+
+  const rows = restaurantId !== null
+    ? await baseQuery
+        .innerJoin(ordersTable, and(eq(orderItemsTable.orderId, ordersTable.id), eq(ordersTable.restaurantId, restaurantId)))
+        .groupBy(orderItemsTable.menuItemId, orderItemsTable.name)
+        .orderBy(desc(count()))
+        .limit(10)
+    : await baseQuery
+        .groupBy(orderItemsTable.menuItemId, orderItemsTable.name)
+        .orderBy(desc(count()))
+        .limit(10);
 
   const result = await Promise.all(
     rows.map(async (row) => {

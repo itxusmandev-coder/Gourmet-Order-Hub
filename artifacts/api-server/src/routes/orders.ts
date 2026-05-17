@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { db, ordersTable, orderItemsTable, menuItemsTable } from "@workspace/db";
 import {
   CreateOrderBody,
@@ -10,6 +10,10 @@ import {
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+function rid(req: any): number | null {
+  return (req as any).restaurantId ?? null;
+}
 
 async function getOrderWithItems(orderId: number) {
   const [order] = await db.select().from(ordersTable).where(eq(ordersTable.id, orderId));
@@ -36,14 +40,23 @@ async function getOrderWithItems(orderId: number) {
 
 router.get("/orders", async (req, res): Promise<void> => {
   const queryParsed = ListOrdersQueryParams.safeParse(req.query);
-  let query = db.select().from(ordersTable).orderBy(desc(ordersTable.createdAt)).$dynamic();
+  const filters: ReturnType<typeof eq>[] = [];
+
+  const restaurantId = rid(req);
+  if (restaurantId !== null) {
+    filters.push(eq(ordersTable.restaurantId, restaurantId));
+  }
 
   if (queryParsed.success && queryParsed.data.status) {
-    query = query.where(eq(ordersTable.status, queryParsed.data.status as typeof ordersTable.status._.data));
+    filters.push(eq(ordersTable.status, queryParsed.data.status as typeof ordersTable.status._.data));
+  }
+
+  let query = db.select().from(ordersTable).orderBy(desc(ordersTable.createdAt)).$dynamic();
+  if (filters.length > 0) {
+    query = query.where(and(...filters));
   }
 
   const orders = await query;
-
   const result = await Promise.all(orders.map((o) => getOrderWithItems(o.id)));
   res.json(result.filter(Boolean));
 });
@@ -56,6 +69,7 @@ router.post("/orders", async (req, res): Promise<void> => {
   }
 
   const { items: orderItems, ...orderData } = parsed.data;
+  const restaurantId = rid(req) ?? undefined;
 
   let total = 0;
   const resolvedItems: { menuItemId: number; name: string; quantity: number; unitPrice: number }[] = [];
@@ -83,6 +97,7 @@ router.post("/orders", async (req, res): Promise<void> => {
 
   const [order] = await db.insert(ordersTable).values({
     ...orderData,
+    restaurantId,
     total: String(total),
     status: "pending",
   }).returning();

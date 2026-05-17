@@ -3,6 +3,7 @@ import { useGetOrder, getGetOrderQueryKey } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/format";
 import { getOrderIds } from "@/lib/order-history";
 import { Link } from "wouter";
+import { useRestaurantPath } from "@/lib/use-slug";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,11 +27,7 @@ function StatusBar({ status }: { status: string }) {
     <div className="flex items-center gap-1 mt-3">
       {STEPS.map((s, i) => (
         <div key={s} className="flex items-center gap-1 flex-1 last:flex-none">
-          <div
-            className={`h-1.5 flex-1 rounded-full transition-colors ${
-              STATUS_CONFIG[s].step <= currentStep ? "bg-primary" : "bg-muted"
-            }`}
-          />
+          <div className={`h-1.5 flex-1 rounded-full transition-colors ${STATUS_CONFIG[s].step <= currentStep ? "bg-primary" : "bg-muted"}`} />
           {i === STEPS.length - 1 && (
             <div className={`w-2 h-2 rounded-full ${STATUS_CONFIG[s].step <= currentStep ? "bg-primary" : "bg-muted"}`} />
           )}
@@ -41,6 +38,7 @@ function StatusBar({ status }: { status: string }) {
 }
 
 function OrderCard({ orderId }: { orderId: number }) {
+  const rpath = useRestaurantPath();
   const { data: order, isLoading } = useGetOrder(orderId, {
     query: {
       enabled: true,
@@ -62,19 +60,14 @@ function OrderCard({ orderId }: { orderId: number }) {
     );
   }
 
-  if (!order) {
-    return null;
-  }
+  if (!order) return null;
 
   const cfg = STATUS_CONFIG[order.status] ?? STATUS_CONFIG.pending;
   const date = new Date(order.createdAt);
 
   return (
-    <Link href={`/order/${order.id}`}>
-      <div
-        className="bg-card border rounded-xl p-5 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group"
-        data-testid={`order-card-${order.id}`}
-      >
+    <Link href={rpath(`/order/${order.id}`)}>
+      <div className="bg-card border rounded-xl p-5 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1">
@@ -93,10 +86,7 @@ function OrderCard({ orderId }: { orderId: number }) {
 
             <div className="mt-3 text-sm text-muted-foreground">
               {order.items.slice(0, 3).map((item, i) => (
-                <span key={i}>
-                  {i > 0 && ", "}
-                  {item.quantity}× {item.name}
-                </span>
+                <span key={i}>{i > 0 && ", "}{item.quantity}× {item.name}</span>
               ))}
               {order.items.length > 3 && (
                 <span className="text-primary font-medium"> +{order.items.length - 3} more</span>
@@ -117,6 +107,7 @@ function OrderCard({ orderId }: { orderId: number }) {
 }
 
 export default function MyOrders() {
+  const rpath = useRestaurantPath();
   const orderIds = getOrderIds();
 
   if (orderIds.length === 0) {
@@ -131,7 +122,7 @@ export default function MyOrders() {
             You haven't placed any orders on this device. Start exploring our menu!
           </p>
           <Button asChild size="lg">
-            <Link href="/menu">Browse Menu</Link>
+            <Link href={rpath("/menu")}>Browse Menu</Link>
           </Button>
         </div>
       </Layout>
@@ -143,20 +134,16 @@ export default function MyOrders() {
       <div className="container mx-auto px-4 py-12 max-w-3xl">
         <div className="mb-8">
           <h1 className="text-4xl font-serif font-bold mb-2">My Orders</h1>
-          <p className="text-muted-foreground">
-            Track your orders and view your order history. Updates every 15 seconds.
-          </p>
+          <p className="text-muted-foreground">Track your orders and view your order history. Updates every 15 seconds.</p>
         </div>
 
         <div className="space-y-4">
-          {orderIds.map((id) => (
-            <OrderCard key={id} orderId={id} />
-          ))}
+          {orderIds.map((id) => <OrderCard key={id} orderId={id} />)}
         </div>
 
         <div className="mt-10 text-center">
           <Button variant="outline" asChild>
-            <Link href="/menu">Order Again</Link>
+            <Link href={rpath("/menu")}>Order Again</Link>
           </Button>
         </div>
       </div>

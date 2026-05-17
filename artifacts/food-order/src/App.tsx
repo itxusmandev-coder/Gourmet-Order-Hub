@@ -1,10 +1,11 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "./lib/cart";
-import { AdminAuthProvider } from "./lib/admin-auth";
+import { AdminAuthProvider, SuperAdminProvider } from "./lib/admin-auth";
 import { AdminGuard } from "@/components/admin-guard";
+import { RestaurantProvider } from "@/lib/restaurant-context";
 
 import Home from "@/pages/home";
 import Menu from "@/pages/menu";
@@ -16,31 +17,90 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMenu from "@/pages/admin/menu";
 import AdminCategories from "@/pages/admin/categories";
 import AdminOrders from "@/pages/admin/orders";
+import SuperAdminLogin from "@/pages/super-admin/login";
+import SuperAdminDashboard from "@/pages/super-admin/index";
+
+// Thin wrapper that provides restaurant + cart context for a given slug
+function R({
+  slug,
+  admin = false,
+  children,
+}: {
+  slug: string;
+  admin?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <RestaurantProvider slug={slug}>
+      <CartProvider>
+        {admin ? <AdminGuard>{children}</AdminGuard> : children}
+      </CartProvider>
+    </RestaurantProvider>
+  );
+}
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/menu" component={Menu} />
-      <Route path="/menu/:categoryId" component={Menu} />
-      <Route path="/checkout" component={Checkout} />
-      <Route path="/order/:id" component={OrderTracking} />
-      <Route path="/my-orders" component={MyOrders} />
+      {/* ── Super admin ─────────────────────────────── */}
+      <Route path="/super-admin/login" component={SuperAdminLogin} />
+      <Route path="/super-admin" component={SuperAdminDashboard} />
 
-      <Route path="/admin/login" component={AdminLogin} />
+      {/* ── Legacy redirects → terra ─────────────────── */}
+      <Route path="/admin/login"><Redirect to="/r/terra/admin/login" /></Route>
+      <Route path="/admin/orders"><Redirect to="/r/terra/admin/orders" /></Route>
+      <Route path="/admin/menu"><Redirect to="/r/terra/admin/menu" /></Route>
+      <Route path="/admin/categories"><Redirect to="/r/terra/admin/categories" /></Route>
+      <Route path="/admin"><Redirect to="/r/terra/admin" /></Route>
+      <Route path="/menu/:categoryId">
+        {(p) => <Redirect to={`/r/terra/menu/${p.categoryId}`} />}
+      </Route>
+      <Route path="/menu"><Redirect to="/r/terra/menu" /></Route>
+      <Route path="/checkout"><Redirect to="/r/terra/checkout" /></Route>
+      <Route path="/order/:id">
+        {(p) => <Redirect to={`/r/terra/order/${p.id}`} />}
+      </Route>
+      <Route path="/my-orders"><Redirect to="/r/terra/my-orders" /></Route>
 
-      <Route path="/admin">
-        <AdminGuard><AdminDashboard /></AdminGuard>
+      {/* ── Restaurant admin routes ───────────────────── */}
+      <Route path="/r/:slug/admin/login">
+        {(p) => <R slug={p.slug}><AdminLogin /></R>}
       </Route>
-      <Route path="/admin/menu">
-        <AdminGuard><AdminMenu /></AdminGuard>
+      <Route path="/r/:slug/admin/orders">
+        {(p) => <R slug={p.slug} admin><AdminOrders /></R>}
       </Route>
-      <Route path="/admin/categories">
-        <AdminGuard><AdminCategories /></AdminGuard>
+      <Route path="/r/:slug/admin/menu">
+        {(p) => <R slug={p.slug} admin><AdminMenu /></R>}
       </Route>
-      <Route path="/admin/orders">
-        <AdminGuard><AdminOrders /></AdminGuard>
+      <Route path="/r/:slug/admin/categories">
+        {(p) => <R slug={p.slug} admin><AdminCategories /></R>}
       </Route>
+      <Route path="/r/:slug/admin">
+        {(p) => <R slug={p.slug} admin><AdminDashboard /></R>}
+      </Route>
+
+      {/* ── Restaurant customer routes ────────────────── */}
+      <Route path="/r/:slug/order/:id">
+        {(p) => <R slug={p.slug}><OrderTracking /></R>}
+      </Route>
+      <Route path="/r/:slug/my-orders">
+        {(p) => <R slug={p.slug}><MyOrders /></R>}
+      </Route>
+      <Route path="/r/:slug/checkout">
+        {(p) => <R slug={p.slug}><Checkout /></R>}
+      </Route>
+      <Route path="/r/:slug/menu/:categoryId">
+        {(p) => <R slug={p.slug}><Menu /></R>}
+      </Route>
+      <Route path="/r/:slug/menu">
+        {(p) => <R slug={p.slug}><Menu /></R>}
+      </Route>
+      <Route path="/r/:slug">
+        {(p) => <R slug={p.slug}><Home /></R>}
+      </Route>
+
+      {/* ── Default ──────────────────────────────────── */}
+      <Route path="/"><Redirect to="/r/terra" /></Route>
 
       <Route>
         <div className="min-h-screen flex items-center justify-center bg-background">
@@ -56,10 +116,7 @@ function Router() {
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-    },
+    queries: { retry: 1, refetchOnWindowFocus: false },
   },
 });
 
@@ -67,14 +124,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <AdminAuthProvider>
-          <CartProvider>
+        <SuperAdminProvider>
+          <AdminAuthProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
               <Router />
             </WouterRouter>
             <Toaster />
-          </CartProvider>
-        </AdminAuthProvider>
+          </AdminAuthProvider>
+        </SuperAdminProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

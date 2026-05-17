@@ -12,6 +12,10 @@ import {
 
 const router: IRouter = Router();
 
+function rid(req: any): number | null {
+  return (req as any).restaurantId ?? null;
+}
+
 function formatItem(item: typeof menuItemsTable.$inferSelect, categoryName?: string | null) {
   return {
     ...item,
@@ -24,6 +28,11 @@ function formatItem(item: typeof menuItemsTable.$inferSelect, categoryName?: str
 router.get("/items", async (req, res): Promise<void> => {
   const queryParsed = ListItemsQueryParams.safeParse(req.query);
   const filters: ReturnType<typeof eq>[] = [];
+
+  const restaurantId = rid(req);
+  if (restaurantId !== null) {
+    filters.push(eq(menuItemsTable.restaurantId, restaurantId));
+  }
 
   if (queryParsed.success) {
     if (queryParsed.data.categoryId != null) {
@@ -53,8 +62,10 @@ router.post("/items", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const restaurantId = rid(req) ?? undefined;
   const [item] = await db.insert(menuItemsTable).values({
     ...parsed.data,
+    restaurantId,
     price: String(parsed.data.price),
   }).returning();
 

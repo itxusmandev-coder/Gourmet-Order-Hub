@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAdminAuth } from "@/lib/admin-auth";
-import { useLocation } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,26 +8,25 @@ import { ShieldAlert, Eye, EyeOff, Lock } from "lucide-react";
 
 export default function AdminLogin() {
   const { login } = useAdminAuth();
+  const params = useParams<{ slug: string }>();
+  const slug = params.slug ?? "terra";
   const [, setLocation] = useLocation();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
-
-    setTimeout(() => {
-      const success = login(password);
-      if (success) {
-        setLocation("/admin");
-      } else {
-        setError("Incorrect password. Please try again.");
-      }
-      setIsLoading(false);
-    }, 500);
+    const result = await login(slug, password);
+    if (result.success) {
+      setLocation(`/r/${slug}/admin`);
+    } else {
+      setError(result.error ?? "Incorrect password. Please try again.");
+    }
+    setIsLoading(false);
   };
 
   return (
@@ -39,7 +38,9 @@ export default function AdminLogin() {
               <Lock className="w-7 h-7 text-primary" />
             </div>
             <h1 className="text-3xl font-serif font-bold">Admin Access</h1>
-            <p className="text-muted-foreground mt-2">Enter the admin password to continue</p>
+            <p className="text-muted-foreground mt-2">
+              <span className="font-medium text-primary">{slug}</span> — enter your admin password
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -48,7 +49,6 @@ export default function AdminLogin() {
               <div className="relative">
                 <Input
                   id="password"
-                  data-testid="input-admin-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -73,23 +73,14 @@ export default function AdminLogin() {
               </div>
             )}
 
-            <Button
-              type="submit"
-              className="w-full"
-              size="lg"
-              disabled={isLoading || !password}
-              data-testid="button-admin-login"
-            >
+            <Button type="submit" className="w-full" size="lg" disabled={isLoading || !password}>
               {isLoading ? "Verifying..." : "Login to Admin Panel"}
             </Button>
           </form>
 
           <div className="mt-6 pt-6 border-t text-center">
-            <a
-              href="/"
-              className="text-sm text-muted-foreground hover:text-primary transition-colors"
-            >
-              Back to main site
+            <a href={`/r/${slug}`} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              Back to restaurant site
             </a>
           </div>
         </div>

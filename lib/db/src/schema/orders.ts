@@ -1,4 +1,5 @@
 import { pgTable, text, serial, timestamp, numeric, integer, pgEnum } from "drizzle-orm/pg-core";
+import { restaurantsTable } from "./restaurants";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { menuItemsTable } from "./menu-items";
@@ -20,6 +21,7 @@ export const paymentMethodEnum = pgEnum("payment_method", [
 
 export const ordersTable = pgTable("orders", {
   id: serial("id").primaryKey(),
+  restaurantId: integer("restaurant_id").references(() => restaurantsTable.id),
   customerName: text("customer_name").notNull(),
   customerPhone: text("customer_phone").notNull(),
   customerAddress: text("customer_address"),

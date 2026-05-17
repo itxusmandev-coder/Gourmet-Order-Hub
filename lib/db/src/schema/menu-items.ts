@@ -2,9 +2,11 @@ import { pgTable, text, serial, timestamp, boolean, integer, numeric } from "dri
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { categoriesTable } from "./categories";
+import { restaurantsTable } from "./restaurants";
 
 export const menuItemsTable = pgTable("menu_items", {
   id: serial("id").primaryKey(),
+  restaurantId: integer("restaurant_id").references(() => restaurantsTable.id),
   name: text("name").notNull(),
   description: text("description"),
   price: numeric("price", { precision: 10, scale: 2 }).notNull(),
