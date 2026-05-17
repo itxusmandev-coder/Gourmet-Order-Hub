@@ -3,12 +3,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "./lib/cart";
+import { AdminAuthProvider } from "./lib/admin-auth";
+import { AdminGuard } from "@/components/admin-guard";
 
 import Home from "@/pages/home";
 import Menu from "@/pages/menu";
 import Checkout from "@/pages/checkout";
 import OrderTracking from "@/pages/order";
 import MyOrders from "@/pages/my-orders";
+import AdminLogin from "@/pages/admin/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMenu from "@/pages/admin/menu";
 import AdminCategories from "@/pages/admin/categories";
@@ -23,12 +26,22 @@ function Router() {
       <Route path="/checkout" component={Checkout} />
       <Route path="/order/:id" component={OrderTracking} />
       <Route path="/my-orders" component={MyOrders} />
-      
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/menu" component={AdminMenu} />
-      <Route path="/admin/categories" component={AdminCategories} />
-      <Route path="/admin/orders" component={AdminOrders} />
-      
+
+      <Route path="/admin/login" component={AdminLogin} />
+
+      <Route path="/admin">
+        <AdminGuard><AdminDashboard /></AdminGuard>
+      </Route>
+      <Route path="/admin/menu">
+        <AdminGuard><AdminMenu /></AdminGuard>
+      </Route>
+      <Route path="/admin/categories">
+        <AdminGuard><AdminCategories /></AdminGuard>
+      </Route>
+      <Route path="/admin/orders">
+        <AdminGuard><AdminOrders /></AdminGuard>
+      </Route>
+
       <Route>
         <div className="min-h-screen flex items-center justify-center bg-background">
           <div className="text-center space-y-4">
@@ -54,12 +67,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <CartProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
-        </CartProvider>
+        <AdminAuthProvider>
+          <CartProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Router />
+            </WouterRouter>
+            <Toaster />
+          </CartProvider>
+        </AdminAuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
