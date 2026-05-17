@@ -1,0 +1,146 @@
+import { Layout } from "@/components/layout";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { useListCategories, useListItems } from "@workspace/api-client-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatCurrency } from "@/lib/format";
+import { ArrowRight, Utensils } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function Home() {
+  const { data: categories, isLoading: isLoadingCategories } = useListCategories();
+  const { data: featuredItems, isLoading: isLoadingItems } = useListItems({ featured: true });
+
+  return (
+    <Layout>
+      {/* Hero Section */}
+      <section className="relative w-full h-[80vh] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-black/40 z-10" />
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/placeholder-hero.png')", backgroundColor: "hsl(var(--primary))" }}
+        />
+        <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto space-y-6">
+          <h1 className="text-5xl md:text-7xl font-bold font-serif leading-tight">
+            Nourish Your Body.<br/>Delight Your Soul.
+          </h1>
+          <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto">
+            Experience the rich, warm flavors of Terra. We source local, sustainable ingredients to craft meals that you'll remember long after the last bite.
+          </p>
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/menu">
+              <Button size="lg" className="text-lg px-8 py-6 rounded-full w-full sm:w-auto">
+                Order Now <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Items Section */}
+      <section className="py-20 px-4 max-w-7xl mx-auto">
+        <div className="text-center space-y-4 mb-12">
+          <h2 className="text-3xl font-serif font-bold text-foreground">Chef's Signatures</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Discover our most loved dishes, prepared with passion and the finest seasonal ingredients.
+          </p>
+        </div>
+
+        {isLoadingItems ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="space-y-4">
+                <Skeleton className="w-full aspect-[4/3] rounded-xl" />
+                <Skeleton className="h-6 w-2/3" />
+                <Skeleton className="h-4 w-1/3" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {featuredItems?.slice(0, 3).map((item) => (
+              <Link key={item.id} href={`/menu?item=${item.id}`}>
+                <Card className="group cursor-pointer overflow-hidden border-none shadow-none bg-transparent h-full flex flex-col">
+                  <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-muted">
+                    {item.imageUrl ? (
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <Utensils className="h-12 w-12 opacity-20" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 flex flex-col">
+                    <div className="flex justify-between items-start mb-2 gap-4">
+                      <h3 className="font-serif text-xl font-bold group-hover:text-primary transition-colors line-clamp-1">{item.name}</h3>
+                      <span className="font-medium text-lg shrink-0">{formatCurrency(item.price)}</span>
+                    </div>
+                    <p className="text-muted-foreground text-sm line-clamp-2">{item.description}</p>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Categories Section */}
+      <section className="py-20 px-4 bg-muted/30">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-end mb-10">
+            <div>
+              <h2 className="text-3xl font-serif font-bold text-foreground mb-2">Browse by Category</h2>
+              <p className="text-muted-foreground">Find exactly what you're craving.</p>
+            </div>
+            <Link href="/menu">
+              <Button variant="ghost" className="hidden sm:flex">
+                View Full Menu <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+
+          {isLoadingCategories ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="w-full aspect-square rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {categories?.slice(0, 4).map((category) => (
+                <Link key={category.id} href={`/menu/${category.id}`}>
+                  <div className="group relative rounded-xl overflow-hidden aspect-square cursor-pointer bg-muted">
+                    {category.imageUrl ? (
+                      <img 
+                        src={category.imageUrl} 
+                        alt={category.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-secondary" />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-6">
+                      <h3 className="text-white font-serif font-bold text-xl md:text-2xl">{category.name}</h3>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+          
+          <div className="mt-8 sm:hidden">
+            <Link href="/menu">
+              <Button variant="outline" className="w-full">
+                View Full Menu
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
+}

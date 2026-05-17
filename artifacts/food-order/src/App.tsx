@@ -1,0 +1,66 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { CartProvider } from "./lib/cart";
+
+import Home from "@/pages/home";
+import Menu from "@/pages/menu";
+import Checkout from "@/pages/checkout";
+import OrderTracking from "@/pages/order";
+import AdminDashboard from "@/pages/admin/dashboard";
+import AdminMenu from "@/pages/admin/menu";
+import AdminCategories from "@/pages/admin/categories";
+import AdminOrders from "@/pages/admin/orders";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/menu" component={Menu} />
+      <Route path="/menu/:categoryId" component={Menu} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/order/:id" component={OrderTracking} />
+      
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/menu" component={AdminMenu} />
+      <Route path="/admin/categories" component={AdminCategories} />
+      <Route path="/admin/orders" component={AdminOrders} />
+      
+      <Route>
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="text-center space-y-4">
+            <h1 className="text-4xl font-bold text-primary">404</h1>
+            <p className="text-muted-foreground">Page not found</p>
+          </div>
+        </div>
+      </Route>
+    </Switch>
+  );
+}
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <CartProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </CartProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
