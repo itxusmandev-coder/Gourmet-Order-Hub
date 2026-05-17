@@ -24,6 +24,7 @@ async function getOrderWithItems(orderId: number) {
     ...order,
     total: Number(order.total),
     createdAt: order.createdAt.toISOString(),
+    paymentMethod: order.paymentMethod,
     items: items.map((i) => ({
       menuItemId: i.menuItemId,
       name: i.name,

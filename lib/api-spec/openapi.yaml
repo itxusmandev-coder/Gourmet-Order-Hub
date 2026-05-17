@@ -481,7 +481,7 @@ components:
 
     Order:
       type: object
-      required: [id, customerName, customerPhone, status, total, items, createdAt]
+      required: [id, customerName, customerPhone, status, total, items, createdAt, paymentMethod]
       properties:
         id:
           type: integer
@@ -498,6 +498,9 @@ components:
           type: number
         notes:
           type: ["string", "null"]
+        paymentMethod:
+          type: string
+          enum: [cash_on_delivery, jazz_cash, easy_paisa]
         items:
           type: array
           items:
@@ -507,7 +510,7 @@ components:
 
     OrderInput:
       type: object
-      required: [customerName, customerPhone, items]
+      required: [customerName, customerPhone, items, paymentMethod]
       properties:
         customerName:
           type: string
@@ -517,6 +520,9 @@ components:
           type: string
         notes:
           type: string
+        paymentMethod:
+          type: string
+          enum: [cash_on_delivery, jazz_cash, easy_paisa]
         items:
           type: array
           items:

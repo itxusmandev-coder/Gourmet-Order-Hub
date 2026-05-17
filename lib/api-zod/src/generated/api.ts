@@ -207,6 +207,7 @@ export const ListOrdersResponseItem = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']),
   "total": zod.number(),
   "notes": zod.string().nullish(),
+  "paymentMethod": zod.enum(['cash_on_delivery', 'jazz_cash', 'easy_paisa']),
   "items": zod.array(zod.object({
   "menuItemId": zod.number(),
   "name": zod.string(),
@@ -226,6 +227,7 @@ export const CreateOrderBody = zod.object({
   "customerPhone": zod.string(),
   "customerAddress": zod.string().optional(),
   "notes": zod.string().optional(),
+  "paymentMethod": zod.enum(['cash_on_delivery', 'jazz_cash', 'easy_paisa']),
   "items": zod.array(zod.object({
   "menuItemId": zod.number(),
   "quantity": zod.number()
@@ -248,6 +250,7 @@ export const GetOrderResponse = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']),
   "total": zod.number(),
   "notes": zod.string().nullish(),
+  "paymentMethod": zod.enum(['cash_on_delivery', 'jazz_cash', 'easy_paisa']),
   "items": zod.array(zod.object({
   "menuItemId": zod.number(),
   "name": zod.string(),
@@ -277,6 +280,7 @@ export const UpdateOrderStatusResponse = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']),
   "total": zod.number(),
   "notes": zod.string().nullish(),
+  "paymentMethod": zod.enum(['cash_on_delivery', 'jazz_cash', 'easy_paisa']),
   "items": zod.array(zod.object({
   "menuItemId": zod.number(),
   "name": zod.string(),
@@ -312,6 +316,7 @@ export const GetRecentOrdersResponseItem = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']),
   "total": zod.number(),
   "notes": zod.string().nullish(),
+  "paymentMethod": zod.enum(['cash_on_delivery', 'jazz_cash', 'easy_paisa']),
   "items": zod.array(zod.object({
   "menuItemId": zod.number(),
   "name": zod.string(),

@@ -54,9 +54,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span className="font-serif text-xl font-bold text-primary">Terra</span>
             <span className="text-sm text-muted-foreground ml-2">© {new Date().getFullYear()} Terra Foods. All rights reserved.</span>
           </div>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <span>© {new Date().getFullYear()} All rights reserved.</span>
-          </div>
         </div>
       </footer>
     </div>

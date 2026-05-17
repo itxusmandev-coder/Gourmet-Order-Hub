@@ -93,6 +93,15 @@ export const OrderStatus = {
   cancelled: 'cancelled',
 } as const;
 
+export type OrderPaymentMethod = typeof OrderPaymentMethod[keyof typeof OrderPaymentMethod];
+
+
+export const OrderPaymentMethod = {
+  cash_on_delivery: 'cash_on_delivery',
+  jazz_cash: 'jazz_cash',
+  easy_paisa: 'easy_paisa',
+} as const;
+
 export interface Order {
   id: number;
   customerName: string;
@@ -103,9 +112,19 @@ export interface Order {
   total: number;
   /** @nullable */
   notes?: string | null;
+  paymentMethod: OrderPaymentMethod;
   items: OrderItem[];
   createdAt: string;
 }
+
+export type OrderInputPaymentMethod = typeof OrderInputPaymentMethod[keyof typeof OrderInputPaymentMethod];
+
+
+export const OrderInputPaymentMethod = {
+  cash_on_delivery: 'cash_on_delivery',
+  jazz_cash: 'jazz_cash',
+  easy_paisa: 'easy_paisa',
+} as const;
 
 export type OrderInputItemsItem = {
   menuItemId: number;
@@ -117,6 +136,7 @@ export interface OrderInput {
   customerPhone: string;
   customerAddress?: string;
   notes?: string;
+  paymentMethod: OrderInputPaymentMethod;
   items: OrderInputItemsItem[];
 }
 

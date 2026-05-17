@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { OrderInputItemsItem } from './orderInputItemsItem';
+import type { OrderInputPaymentMethod } from './orderInputPaymentMethod';
 
 export interface OrderInput {
   customerName: string;
   customerPhone: string;
   customerAddress?: string;
   notes?: string;
+  paymentMethod: OrderInputPaymentMethod;
   items: OrderInputItemsItem[];
 }
