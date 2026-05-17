@@ -19,6 +19,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link href="/menu" className={`transition-colors hover:text-primary ${location.startsWith('/menu') ? 'text-primary' : 'text-foreground/60'}`}>
                 Our Menu
               </Link>
+              <Link href="/my-orders" className={`transition-colors hover:text-primary ${location === '/my-orders' ? 'text-primary' : 'text-foreground/60'}`}>
+                My Orders
+              </Link>
             </nav>
           </div>
           

@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Menu from "@/pages/menu";
 import Checkout from "@/pages/checkout";
 import OrderTracking from "@/pages/order";
+import MyOrders from "@/pages/my-orders";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMenu from "@/pages/admin/menu";
 import AdminCategories from "@/pages/admin/categories";
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/menu/:categoryId" component={Menu} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/order/:id" component={OrderTracking} />
+      <Route path="/my-orders" component={MyOrders} />
       
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/menu" component={AdminMenu} />

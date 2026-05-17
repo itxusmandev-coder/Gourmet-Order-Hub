@@ -9,6 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateOrder, getGetOrderQueryKey } from "@workspace/api-client-react";
+import { saveOrderId } from "@/lib/order-history";
 import { useLocation } from "wouter";
 import { Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -54,6 +55,7 @@ export default function Checkout() {
       {
         onSuccess: (order) => {
           clearCart();
+          saveOrderId(order.id);
           queryClient.invalidateQueries({ queryKey: getGetOrderQueryKey(order.id) });
           setLocation(`/order/${order.id}`);
         },
