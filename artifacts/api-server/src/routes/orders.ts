@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, gte, lte } from "drizzle-orm";
 import { db, ordersTable, orderItemsTable, menuItemsTable } from "@workspace/db";
 import {
   CreateOrderBody,
@@ -47,8 +47,20 @@ router.get("/orders", async (req, res): Promise<void> => {
     filters.push(eq(ordersTable.restaurantId, restaurantId));
   }
 
-  if (queryParsed.success && queryParsed.data.status) {
-    filters.push(eq(ordersTable.status, queryParsed.data.status as typeof ordersTable.status._.data));
+  if (queryParsed.success) {
+    const { status, dateFrom, dateTo } = queryParsed.data as any;
+
+    if (status) {
+      filters.push(eq(ordersTable.status, status as typeof ordersTable.status._.data));
+    }
+
+    if (dateFrom) {
+      filters.push(gte(ordersTable.createdAt, new Date(dateFrom + "T00:00:00Z")));
+    }
+
+    if (dateTo) {
+      filters.push(lte(ordersTable.createdAt, new Date(dateTo + "T23:59:59Z")));
+    }
   }
 
   let query = db.select().from(ordersTable).orderBy(desc(ordersTable.createdAt)).$dynamic();

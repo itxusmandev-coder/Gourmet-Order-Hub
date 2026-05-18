@@ -182,6 +182,8 @@ featured?: boolean;
 
 export type ListOrdersParams = {
 status?: ListOrdersStatus;
+dateFrom?: string;
+dateTo?: string;
 };
 
 export type ListOrdersStatus = typeof ListOrdersStatus[keyof typeof ListOrdersStatus];

@@ -56,7 +56,8 @@ router.get("/restaurants/:slug", async (req, res): Promise<void> => {
 // ─── Update restaurant ───────────────────────────────────────────────────────
 
 router.patch("/restaurants/:slug", async (req, res): Promise<void> => {
-  const { name, adminPassword, description, phone, address, logoUrl, active } = req.body ?? {};
+  const { name, adminPassword, description, phone, address, logoUrl, active,
+          themeColor, heroTitle, heroSubtitle, heroImageUrl } = req.body ?? {};
   const updates: Record<string, unknown> = {};
   if (name !== undefined) updates.name = name;
   if (adminPassword !== undefined) updates.adminPassword = adminPassword;
@@ -65,6 +66,10 @@ router.patch("/restaurants/:slug", async (req, res): Promise<void> => {
   if (address !== undefined) updates.address = address;
   if (logoUrl !== undefined) updates.logoUrl = logoUrl;
   if (active !== undefined) updates.active = active;
+  if (themeColor !== undefined) updates.themeColor = themeColor;
+  if (heroTitle !== undefined) updates.heroTitle = heroTitle;
+  if (heroSubtitle !== undefined) updates.heroSubtitle = heroSubtitle;
+  if (heroImageUrl !== undefined) updates.heroImageUrl = heroImageUrl;
 
   const [restaurant] = await db.update(restaurantsTable).set(updates).where(eq(restaurantsTable.slug, req.params.slug)).returning();
   if (!restaurant) {
@@ -94,6 +99,10 @@ router.post("/restaurants/:slug/login", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Restaurant not found" });
     return;
   }
+  if (!restaurant.active) {
+    res.status(403).json({ error: "This restaurant is currently inactive" });
+    return;
+  }
   if (password !== restaurant.adminPassword) {
     res.status(401).json({ error: "Invalid password" });
     return;
@@ -121,7 +130,6 @@ export async function seedDefaultRestaurant(): Promise<void> {
     restaurantId = created.id;
   }
 
-  // Migrate existing data that has no restaurantId
   await db.update(categoriesTable).set({ restaurantId }).where(or(isNull(categoriesTable.restaurantId), eq(categoriesTable.restaurantId, 0)));
   await db.update(menuItemsTable).set({ restaurantId }).where(or(isNull(menuItemsTable.restaurantId), eq(menuItemsTable.restaurantId, 0)));
   await db.update(ordersTable).set({ restaurantId }).where(or(isNull(ordersTable.restaurantId), eq(ordersTable.restaurantId, 0)));

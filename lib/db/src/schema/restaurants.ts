@@ -12,6 +12,10 @@ export const restaurantsTable = pgTable("restaurants", {
   address: text("address"),
   logoUrl: text("logo_url"),
   active: boolean("active").notNull().default(true),
+  themeColor: text("theme_color"),
+  heroTitle: text("hero_title"),
+  heroSubtitle: text("hero_subtitle"),
+  heroImageUrl: text("hero_image_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

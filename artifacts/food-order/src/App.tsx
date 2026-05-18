@@ -17,10 +17,10 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMenu from "@/pages/admin/menu";
 import AdminCategories from "@/pages/admin/categories";
 import AdminOrders from "@/pages/admin/orders";
+import AdminAppearance from "@/pages/admin/appearance";
 import SuperAdminLogin from "@/pages/super-admin/login";
 import SuperAdminDashboard from "@/pages/super-admin/index";
 
-// Thin wrapper that provides restaurant + cart context for a given slug
 function R({
   slug,
   admin = false,
@@ -74,6 +74,9 @@ function Router() {
       </Route>
       <Route path="/r/:slug/admin/categories">
         {(p) => <R slug={p.slug} admin><AdminCategories /></R>}
+      </Route>
+      <Route path="/r/:slug/admin/appearance">
+        {(p) => <R slug={p.slug} admin><AdminAppearance /></R>}
       </Route>
       <Route path="/r/:slug/admin">
         {(p) => <R slug={p.slug} admin><AdminDashboard /></R>}

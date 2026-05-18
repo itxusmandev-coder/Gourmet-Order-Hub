@@ -233,6 +233,16 @@ paths:
           schema:
             type: string
             enum: [pending, confirmed, preparing, ready, delivered, cancelled]
+        - name: dateFrom
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: List of orders

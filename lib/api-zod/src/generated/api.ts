@@ -196,7 +196,9 @@ export const DeleteItemParams = zod.object({
  * @summary List orders
  */
 export const ListOrdersQueryParams = zod.object({
-  "status": zod.enum(['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']).optional()
+  "status": zod.enum(['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']).optional(),
+  "dateFrom": zod.coerce.string().optional(),
+  "dateTo": zod.coerce.string().optional()
 })
 
 export const ListOrdersResponseItem = zod.object({
